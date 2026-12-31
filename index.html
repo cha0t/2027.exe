@@ -484,22 +484,22 @@ function poolPost(year){
 }
 function poolCve(){
   return [
-    ["CVE-2027-0001 [CRITICAL 9.8] RCE in resolutions.exe — attacker may execute arbitrary goals", "EXPLOITED", "fail"],
-    ["CVE-2027-0012 [HIGH] heap corruption in global roll-out — 31 capitals affected sequentially", "IN FLIGHT", "warn"],
-    ["CVE-2027-0027 [HIGH] buffer overflow in optimism module — allocates more hope than reality provides", "OVERFLOW", "warn"],
-    ["CVE-2027-0420 [HIGH] SQL injection via pickup line 'DROP TABLE standards;'", "IN THE WILD", "warn"],
-    ["CVE-2027-0666 [MEDIUM] CSRF: Cross-Site Resolution Forgery — gym memberships initiated without consent", "PERSISTENT", "warn"],
-    ["CVE-2027-0710 [LOW] XSS in motivational quotes — quotes may execute unexpectedly", "PATCHED Q4", "ok"],
-    ["CVE-2027-1337 [CRITICAL 9.1] unauthenticated write access to /dev/motivation", "NO FIX", "fail"],
-    ["CVE-2027-2027 [CRITICAL 10.0] use-after-free: savings freed in December, still referenced in January", "WONTFIX", "fail"],
+    ["CVE-2027-0001 [CRITICAL 9.8] pre-auth RCE in VPN edge appliance — exploited 9 days before vendor advisory", "IN THE WILD", "fail"],
+    ["CVE-2027-1337 [CRITICAL 9.8] unrestricted upload → php2shell: PHP web shell in /uploads, pre-auth RCE", "NO FIX", "fail"],
+    ["CVE-2027-1799 [CRITICAL 9.4] unsafe Java deserialization on /api/session — gadget chain to RCE", "WONTFIX", "fail"],
+    ["CVE-2027-2027 [CRITICAL 10.0] off-path TCP injection in kernel — sequence side-channel, traffic hijacked", "WONTFIX", "fail"],
     ["CVE-2027-2300 [CRITICAL 9.7] year refuses to terminate gracefully — SIGTERM sent, rejected; process immortal", "WONTFIX", "fail"],
-    ["CVE-2027-3141 [INFO] motivation leaks a constant", "CONFIRMED", "info"],
-    ["CVE-2027-4040 [HIGH] path traversal: /etc/dreams readable by all users", "EXPOSED", "warn"],
-    ["CVE-2027-4711 [MEDIUM] race condition between sleep and DJ — both claim the same nights", "BY DESIGN", "info"],
-    ["CVE-2027-9001 [CRITICAL 9.9] RCE: year accepts remote commands from anyone claiming to be management", "ACTIVELY ABUSED", "fail"],
-    ["CVE-2027-9999 [LOW] integer overflow in age counter — again", "REPORTED 1998", "ok"],
-    ["CVE-2027-0069 [MEDIUM] deprecated crypto: hope still encrypted with ROT13", "LEGACY", "warn"],
-    ["CVE-2027-8008 [CRITICAL 9.4] side-channel: the year leaks information through vibes", "UNPATCHABLE", "fail"]
+    ["CVE-2027-4444 [CRITICAL 9.2] Docker socket on 0.0.0.0:2375 — container escape to host root", "EXPOSED", "fail"],
+    ["CVE-2027-8440 [CRITICAL 9.0] dependency confusion via internal registry — auto-merge, no review", "NO FIX", "fail"],
+    ["CVE-2027-0027 [HIGH 8.6] SSRF in webhook fetcher — cloud metadata endpoint fully readable", "EXPOSED", "warn"],
+    ["CVE-2027-0420 [HIGH 8.1] blind SQLi in auth — UNION extraction dumps the credentials table", "IN THE WILD", "warn"],
+    ["CVE-2027-0666 [MEDIUM 6.5] CSRF on all state-changing endpoints — actions forgeable cross-origin", "PERSISTENT", "warn"],
+    ["CVE-2027-4040 [HIGH 8.6] path traversal in file loader — ../../etc/shadow reads fine", "EXPOSED", "warn"],
+    ["CVE-2027-6088 [HIGH 7.4] IPv6 bypass of IPv4-only firewall policy — ingress not enforced on v6", "CONFIRMED", "warn"],
+    ["CVE-2027-1001 [HIGH 8.8] kernel heap UAF — patched upstream in 2026, reintroduced downstream", "KEV LISTED", "warn"],
+    ["CVE-2027-3141 [LOW 3.7] verbose error pages leak stack traces and env vars — secrets in plain sight", "CONFIRMED", "info"],
+    ["CVE-2027-4711 [MEDIUM 6.8] prototype pollution in config merge — auth checks bypassed at runtime", "BY DESIGN", "info"],
+    ["CVE-2027-0710 [LOW 3.1] reflected XSS in error page — payload survives output encoding", "PATCHED Q4", "ok"]
   ];
 }
 function poolTick(){
