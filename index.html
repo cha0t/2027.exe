@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOADING 2027 … 99%</title>
+<meta name="description" content="2027.EXE — a neon Tokyo boot loader for the year 2027. Loading… 99% complete. Do not close this window.">
+<meta name="theme-color" content="#05010a">
+<meta property="og:title" content="2027.EXE — LOADING 99%">
+<meta property="og:description" content="Do not close this window. 2027 is almost ready.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://g0t.be/2027.exe/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305010a'/%3E%3Ctext x='4' y='23' font-family='monospace' font-size='17' font-weight='bold' fill='%23ff2bd6'%3E2%3C/text%3E%3Ctext x='15' y='23' font-family='monospace' font-size='17' font-weight='bold' fill='%2300f0ff'%3E7%3C/text%3E%3C/svg%3E">
+<style>
+/* ========== 2027.EXE — single-file neon year loader ========== */
+:root{
+  --bg:#05010a; --panel:#0d0616; --ink:#cfd6ff; --dim:#7d84b8;
+  --mag:#ff2bd6; --pink:#ff008c; --cyan:#00f0ff; --amber:#ffb84d;
+  --red:#ff3355; --green:#39ff88; --violet:#7a2bff;
+  --mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+  --cjk: "Yu Gothic UI", "Yu Gothic", Meiryo, "Hiragino Kaku Gothic ProN", sans-serif;
+  --floor-h: 44vh;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100svh}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--mono);
+  display:flex; align-items:center; justify-content:center;
+  overflow-x:hidden; overflow-y:auto; cursor:crosshair;
+  position:relative; padding:3vh 12px;
+}
+::selection{background:var(--pink); color:#fff}
+
+/* ---- background layers ---- */
+.sky{position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(1100px 700px at 12% 100%, rgba(255,0,140,.20), transparent 60%),
+    radial-gradient(900px 600px at 88% 8%, rgba(0,240,255,.12), transparent 60%),
+    radial-gradient(700px 500px at 50% 120%, rgba(123,43,255,.18), transparent 60%),
+    linear-gradient(180deg, #020107 0%, #0a0318 55%, #12042a 100%);
+  transition:filter 1.2s ease;
+}
+body.booted .sky{filter:saturate(1.5) brightness(1.15)}
+.stars{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.7; background:
+  radial-gradient(1px 1px at 8% 12%, #fff9, transparent),
+  radial-gradient(1px 1px at 22% 34%, #fff7, transparent),
+  radial-gradient(2px 2px at 37% 8%, #fff5, transparent),
+  radial-gradient(1px 1px at 51% 21%, #fff8, transparent),
+  radial-gradient(1px 1px at 67% 6%, #fff6, transparent),
+  radial-gradient(2px 2px at 79% 29%, #fff4, transparent),
+  radial-gradient(1px 1px at 91% 15%, #fff8, transparent),
+  radial-gradient(1px 1px at 44% 40%, #fff4, transparent);
+  animation:twinkle 9s ease-in-out infinite alternate;
+}
+@keyframes twinkle{to{opacity:.25}}
+
+/* skyline */
+.skyline{position:fixed; left:0; right:0; bottom:0; width:100%; max-height:62vh; z-index:1; pointer-events:none; display:block}
+.skyline .bld{fill:#0b0414}
+.skyline .ant{stroke:#1a0b2e; stroke-width:2}
+.skyline .moon{filter:drop-shadow(0 0 26px rgba(255,43,214,.45))}
+.skyline .sign{font-family:var(--cjk); font-weight:700; letter-spacing:.35em}
+.sign.s1{fill:var(--mag); filter:drop-shadow(0 0 6px var(--mag))}
+.sign.s2{fill:var(--cyan); filter:drop-shadow(0 0 6px var(--cyan))}
+.tleg{stroke:#ff2bd6; stroke-width:3; opacity:.65}
+.trung{stroke:#00f0ff; stroke-width:1.6; opacity:.55}
+.beacon{fill:var(--pink); animation:beacon 2.2s steps(2,jump-none) infinite}
+@keyframes beacon{50%{opacity:.1}}
+.win-w{animation:winflick 7s steps(2,jump-none) infinite}
+@keyframes winflick{42%{opacity:.85} 44%{opacity:.15} 46%{opacity:.85}}
+
+/* vertical kana strips */
+.kana{position:fixed; top:50%; transform:translateY(-50%); z-index:2;
+  writing-mode:vertical-rl; text-orientation:upright;
+  font-family:var(--cjk); font-size:clamp(1rem, 2vw, 1.5rem);
+  letter-spacing:.6em; opacity:.85; pointer-events:none;
+  transition:color 1s ease, opacity 1s ease;
+}
+.kana-left{left:2.5vw; color:var(--cyan); text-shadow:0 0 12px var(--cyan)}
+.kana-right{right:2.5vw; color:var(--mag); text-shadow:0 0 12px var(--mag)}
+body.booted .kana-left{color:var(--mag); text-shadow:0 0 12px var(--mag)}
+body.booted .kana-right{color:var(--cyan); text-shadow:0 0 12px var(--cyan)}
+
+/* synthwave floor */
+.horizon{position:fixed; left:0; right:0; bottom:calc(var(--floor-h) - 3px); height:3px; z-index:2; pointer-events:none;
+  background:linear-gradient(90deg, transparent, var(--mag) 28%, var(--cyan) 72%, transparent);
+  filter:blur(1.5px); box-shadow:0 0 34px 4px rgba(255,43,214,.35);
+  transition:background 1.2s ease;
+}
+body.booted .horizon{background:linear-gradient(90deg, transparent, var(--cyan) 28%, var(--mag) 72%, transparent)}
+.grid-floor{position:fixed; left:-12vw; right:-12vw; bottom:0; height:var(--floor-h); z-index:2;
+  pointer-events:none; perspective:420px; perspective-origin:top center; overflow:hidden;
+  -webkit-mask-image:linear-gradient(to top, #000 55%, transparent 96%);
+  mask-image:linear-gradient(to top, #000 55%, transparent 96%);
+}
+.grid-inner{position:absolute; inset:-140% -12%;
+  transform:rotateX(62deg); transform-origin:top center;
+  background:
+    linear-gradient(90deg, transparent 49.6%, rgba(0,240,255,.33) 49.6%, rgba(0,240,255,.33) 50%, transparent 50%) 0 0/90px 70px,
+    linear-gradient(0deg, transparent 49.4%, rgba(255,43,214,.38) 49.4%, rgba(255,43,214,.38) 50.4%, transparent 50.4%) 0 0/90px 70px;
+  animation:floor 1.7s linear infinite;
+  transition:filter 1.2s ease;
+}
+body.booted .grid-inner{filter:hue-rotate(45deg)}
+@keyframes floor{to{background-position:0 0, 0 70px}}
+
+/* sparks canvas */
+#fx{position:fixed; inset:0; z-index:6; pointer-events:none}
+
+/* ---- terminal window ---- */
+.term{position:relative; z-index:5; width:min(94vw, 880px);
+  background:linear-gradient(180deg, rgba(15,7,28,.93), rgba(7,2,16,.95));
+  border:1px solid rgba(255,43,214,.35); border-radius:10px;
+  box-shadow:0 0 0 1px rgba(0,240,255,.07), 0 0 46px rgba(255,43,214,.20), 0 24px 80px rgba(0,0,0,.7), inset 0 0 90px rgba(123,43,255,.08);
+  backdrop-filter:blur(2px);
+  transition:box-shadow 1.2s ease, border-color 1.2s ease;
+}
+body.booted .term{border-color:rgba(0,240,255,.5);
+  box-shadow:0 0 0 1px rgba(255,43,214,.12), 0 0 70px rgba(0,240,255,.22), 0 24px 80px rgba(0,0,0,.7), inset 0 0 90px rgba(0,240,255,.06)}
+
+.titlebar{display:flex; align-items:center; gap:12px; padding:9px 12px;
+  background:linear-gradient(180deg, #1a0b2e, #0c0418); border-bottom:1px solid rgba(255,43,214,.3);
+  border-radius:10px 10px 0 0; font-size:.78rem; letter-spacing:.06em; color:var(--dim);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tb-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
+.tb-btn{width:26px; height:22px; flex:none; display:grid; place-items:center; cursor:pointer;
+  border:1px solid rgba(125,132,184,.35); color:var(--dim); border-radius:4px; font-size:.72rem;
+  transition:transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.tb-btn:hover{color:#fff; box-shadow:0 0 10px rgba(0,240,255,.4)}
+.tb-x:hover{color:#fff; border-color:var(--red); box-shadow:0 0 12px rgba(255,51,85,.6)}
+
+.term-body{padding:clamp(14px, 3vw, 30px) clamp(14px, 3.4vw, 34px) clamp(12px, 2.4vw, 22px)}
+.term.min .term-body{display:none}
+
+/* header */
+.kicker{font-size:.72rem; letter-spacing:.34em; color:var(--cyan); text-shadow:0 0 8px rgba(0,240,255,.6); margin-bottom:10px}
+.sub{font-family:var(--cjk); font-size:clamp(.72rem, 1.8vw, .92rem); color:var(--dim); letter-spacing:.14em; margin-top:6px}
+.big{font-size:clamp(2.1rem, 7.6vw, 4.6rem); font-weight:700; letter-spacing:.03em; color:#fff;
+  text-shadow:0 0 16px rgba(255,43,214,.85), 0 0 46px rgba(255,43,214,.5), 0 0 90px rgba(0,240,255,.35)}
+
+/* glitch clones */
+.glitch{position:relative; display:inline-block}
+.glitch::before, .glitch::after{content:attr(data-text); position:absolute; left:0; top:0; width:100%;
+  opacity:0; pointer-events:none; mix-blend-mode:screen; white-space:nowrap}
+.glitch::before{color:var(--cyan); animation:gl1 2.9s infinite steps(1,jump-none)}
+.glitch::after{color:var(--mag); animation:gl2 3.7s infinite steps(1,jump-none)}
+@keyframes gl1{0%,88%,100%{opacity:0; transform:none; clip-path:none}
+  89%{opacity:.85; transform:translate(-5px,2px); clip-path:inset(12% 0 58% 0)}
+  91%{opacity:.85; transform:translate(4px,-2px); clip-path:inset(58% 0 12% 0)}
+  93%{opacity:0}}
+@keyframes gl2{0%,71%,100%{opacity:0; transform:none; clip-path:none}
+  72%{opacity:.7; transform:translate(4px,-1px); clip-path:inset(40% 0 40% 0)}
+  74%{opacity:.7; transform:translate(-3px,1px); clip-path:inset(0 0 72% 0)}
+  76%{opacity:0}}
+
+/* load section */
+.load{margin-top:clamp(14px, 3vw, 26px)}
+.load-row{display:flex; align-items:center; gap:clamp(12px, 3vw, 26px); flex-wrap:wrap}
+.pct{font-size:clamp(2.7rem, 9vw, 4.8rem); font-weight:700; line-height:1; color:#fff;
+  text-shadow:0 0 12px var(--pink), 0 0 40px rgba(255,0,140,.55)}
+.pct-unit{font-size:clamp(1.1rem, 3vw, 1.7rem); color:var(--cyan); text-shadow:0 0 10px var(--cyan); align-self:flex-end; padding-bottom:6px}
+.meta{flex:1; min-width:240px}
+.count{font-size:clamp(.92rem, 2.4vw, 1.12rem); font-weight:700; color:var(--cyan);
+  letter-spacing:.08em; text-shadow:0 0 10px rgba(0,240,255,.55)}
+.decs{margin-top:6px; font-size:.74rem; color:var(--dim); letter-spacing:.05em}
+.bar{margin-top:14px; height:24px; border:1px solid rgba(0,240,255,.45); border-radius:5px;
+  background:rgba(0,10,20,.6); box-shadow:0 0 18px rgba(0,240,255,.12), inset 0 0 12px rgba(0,0,0,.8);
+  overflow:hidden; position:relative}
+.bar-fill{height:100%; width:0%; border-radius:4px 0 0 4px;
+  background:linear-gradient(90deg, var(--pink), var(--mag) 45%, var(--violet) 70%, var(--cyan));
+  box-shadow:0 0 22px rgba(255,43,214,.8); transition:width .4s ease; position:relative; overflow:hidden}
+.bar-fill i{position:absolute; inset:0; display:block;
+  background:repeating-linear-gradient(-55deg, rgba(255,255,255,.10) 0 12px, transparent 12px 24px);
+  animation:stripes 1.1s linear infinite}
+@keyframes stripes{to{transform:translateX(34px)}}
+
+/* boot log */
+.log{margin-top:16px; height:clamp(120px, 22vh, 190px); overflow:hidden;
+  font-size:.78rem; line-height:1.55; display:flex; flex-direction:column; justify-content:flex-end;
+  -webkit-mask-image:linear-gradient(to top, #000 62%, transparent 100%);
+  mask-image:linear-gradient(to top, #000 62%, transparent 100%)}
+.ln{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ln .t{color:#4a3f70; margin-right:.5em}
+.ln .msg{color:var(--ink)}
+.tag{font-weight:700; margin-left:.6em}
+.tag.ok{color:var(--green)} .tag.warn{color:var(--amber)} .tag.fail{color:var(--red)}
+.tag.sys{color:var(--mag)} .tag.info{color:var(--cyan)}
+
+/* footer */
+.foot{display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  margin-top:14px; padding-top:12px; border-top:1px dashed rgba(125,132,184,.25)}
+.btn{font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; cursor:pointer;
+  background:transparent; color:var(--cyan); border:1px solid rgba(0,240,255,.5);
+  padding:5px 12px; border-radius:4px; transition:box-shadow .2s, color .2s, background .2s}
+.btn:hover{box-shadow:0 0 14px rgba(0,240,255,.5); color:#fff; background:rgba(0,240,255,.08)}
+.btn.warn{color:var(--amber); border-color:rgba(255,184,77,.5)}
+.btn.warn:hover{box-shadow:0 0 14px rgba(255,184,77,.5); background:rgba(255,184,77,.08)}
+.status{margin-left:auto; font-size:.7rem; color:var(--dim); letter-spacing:.05em}
+.status b{color:var(--mag); font-weight:400}
+
+/* CRT overlays */
+.scanlines{position:fixed; inset:0; z-index:7; pointer-events:none; mix-blend-mode:overlay;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px)}
+.vignette{position:fixed; inset:0; z-index:8; pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(2,0,8,.75) 100%)}
+.flicker{position:fixed; inset:0; z-index:9; pointer-events:none; background:#fff; opacity:0;
+  animation:flick 7s linear infinite}
+@keyframes flick{0%,100%{opacity:0} 61%{opacity:0} 62%{opacity:.018} 63%{opacity:0} 87%{opacity:0} 88%{opacity:.03} 89%{opacity:0}}
+.flash{position:fixed; inset:0; z-index:10; pointer-events:none; background:#fff; opacity:0}
+.flash.on{animation:flashout 1.1s steps(6,jump-none) 1}
+@keyframes flashout{0%{opacity:.85} 100%{opacity:0}}
+
+.noscript-note{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:11;
+  font-size:.72rem; color:var(--amber)}
+
+@media (max-width: 900px){
+  .kana{display:none}
+  :root{--floor-h:32vh}
+}
+@media (max-width: 520px){
+  .term-body{padding:12px 14px 10px}
+  .meta{min-width:100%}
+  .status{margin-left:0; width:100%}
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<div class="stars"></div>
+
+<svg class="skyline" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="mg" cx="35%" cy="35%" r="80%">
+      <stop offset="0%" stop-color="#ff9ee4"/><stop offset="55%" stop-color="#ff2bd6"/><stop offset="100%" stop-color="#4a0d3a"/>
+    </radialGradient>
+  </defs>
+  <circle class="moon" cx="935" cy="96" r="52" fill="url(#mg)"/>
+  <g class="blds">
+    <rect class="bld" x="0" y="180" width="70" height="140"/>
+    <rect class="bld" x="70" y="210" width="50" height="110"/>
+    <rect class="bld" x="120" y="140" width="60" height="180"/>
+    <rect class="bld" x="180" y="230" width="45" height="90"/>
+    <rect class="bld" x="225" y="190" width="40" height="130"/>
+    <rect class="bld" x="405" y="220" width="80" height="100"/>
+    <rect class="bld" x="485" y="160" width="55" height="160"/>
+    <rect class="bld" x="540" y="240" width="60" height="80"/>
+    <rect class="bld" x="600" y="120" width="45" height="200"/>
+    <rect class="bld" x="645" y="210" width="70" height="110"/>
+    <rect class="bld" x="715" y="170" width="50" height="150"/>
+    <rect class="bld" x="765" y="230" width="90" height="90"/>
+    <rect class="bld" x="855" y="150" width="60" height="170"/>
+    <rect class="bld" x="915" y="200" width="80" height="120"/>
+    <rect class="bld" x="995" y="230" width="70" height="90"/>
+    <rect class="bld" x="1065" y="170" width="55" height="150"/>
+    <rect class="bld" x="1120" y="210" width="50" height="110"/>
+    <rect class="bld" x="1170" y="160" width="30" height="160"/>
+    <line class="ant" x1="622" y1="120" x2="622" y2="78"/>
+    <line class="ant" x1="885" y1="150" x2="885" y2="96"/>
+    <line class="ant" x1="1185" y1="160" x2="1185" y2="112"/>
+  </g>
+  <g id="wins"></g>
+  <!-- neo-tokyo tower truss -->
+  <g transform="translate(290,0)">
+    <line class="tleg" x1="10" y1="320" x2="55" y2="112"/>
+    <line class="tleg" x1="100" y1="320" x2="55" y2="112"/>
+    <line class="trung" x1="30" y1="270" x2="80" y2="270"/>
+    <line class="trung" x1="38" y1="228" x2="72" y2="228"/>
+    <line class="trung" x1="45" y1="190" x2="65" y2="190"/>
+    <line class="trung" x1="50" y1="155" x2="60" y2="155"/>
+    <line class="trung" x1="18" y1="295" x2="92" y2="295"/>
+    <rect x="41" y="130" width="28" height="7" fill="#ff2bd6" opacity=".8"/>
+    <line class="tleg" x1="55" y1="130" x2="55" y2="62"/>
+    <circle class="beacon" cx="55" cy="58" r="4"/>
+  </g>
+  <text class="sign s1" x="612" y="128" font-size="15">
+    <tspan x="612" dy="0">未</tspan><tspan x="612" dy="19">来</tspan>
+  </text>
+  <text class="sign s2" x="142" y="150" font-size="13">
+    <tspan x="142" dy="0">夜</tspan><tspan x="142" dy="17">行</tspan>
+  </text>
+</svg>
+
+<div class="kana kana-left" lang="ja" aria-hidden="true">二〇二七年</div>
+<div class="kana kana-right" lang="ja" aria-hidden="true">未来進行形</div>
+
+<div class="horizon" aria-hidden="true"></div>
+<div class="grid-floor" aria-hidden="true"><div class="grid-inner"></div></div>
+
+<main class="term" id="term">
+  <div class="titlebar">
+    <span class="tb-title" id="tbTitle">C:\PROGRA~1\NEO-TOKYO\2027.EXE</span>
+    <b class="tb-btn" id="btnMin" title="minimize">—</b>
+    <b class="tb-btn" id="btnMax" title="maximize">□</b>
+    <b class="tb-btn tb-x" id="btnX" title="close">×</b>
+  </div>
+  <div class="term-body">
+    <header>
+      <div class="kicker" id="kicker">SYSTEM BOOT // ネオン東京</div>
+      <h1 class="big"><span class="glitch" id="bigTitle" data-text="LOADING 2027">LOADING 2027</span></h1>
+      <div class="sub" id="subTitle" lang="ja">二〇二七年ローディング中 — DO NOT POWER OFF</div>
+    </header>
+    <section class="load" aria-label="year loading progress">
+      <div class="load-row">
+        <div class="pct" id="pctMain">99</div>
+        <div class="pct-unit" id="pctUnit">%</div>
+        <div class="meta">
+          <div class="count" id="countdown">T-MINUS --:--:--</div>
+          <div class="decs" id="decs">initializing…</div>
+        </div>
+      </div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="99" aria-label="loading next year">
+        <div class="bar-fill" id="barFill"><i></i></div>
+      </div>
+    </section>
+    <section class="log" id="log" aria-live="polite" aria-label="boot log"></section>
+    <footer class="foot">
+      <button class="btn" id="sfxBtn" type="button">SFX: OFF</button>
+      <button class="btn warn" id="skipBtn" type="button">[ SKIP ]</button>
+      <span class="status">PID <b id="pid">2027</b> · g0t.be/2027.exe · © <b>chaot</b></span>
+    </footer>
+  </div>
+</main>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="flicker" aria-hidden="true"></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<noscript>
+  <style>.bar-fill{width:99.3%}</style>
+  <p class="noscript-note">2027.EXE requires JavaScript to load the future. (we know. ironic.)</p>
+</noscript>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var reduced = false;
+try { reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+
+/* ---------- time model ---------- */
+function bounds(nowMs){
+  var d = new Date(nowMs), y = d.getFullYear();
+  return { start: +new Date(y,0,1), target: +new Date(y+1,0,1) };
+}
+var T = bounds(Date.now());
+var booted = false, liveBoot = false;
+var BOOT_WINDOW = 14 * 86400000; /* show ONLINE for first 14 days of a year */
+
+function pad(n){ return (n<10?"0":"") + n; }
+function fmtGap(ms){
+  var s = Math.floor(ms/1000), d = Math.floor(s/86400);
+  s -= d*86400;
+  var h = Math.floor(s/3600), m = Math.floor((s%3600)/60);
+  s = s%60;
+  return (d>0? d+"d " : "") + pad(h)+":"+pad(m)+":"+pad(s);
+}
+
+/* ---------- boot log ---------- */
+var logEl = $("log");
+var lastIdx = -1;
+function addLine(msg, tag, cls){
+  var d = document.createElement("div");
+  d.className = "ln";
+  var t = new Date().toTimeString().slice(0,8);
+  var tagHtml = tag ? " <b class='tag " + (cls||"ok") + "'>" + tag + "</b>" : "";
+  d.innerHTML = "<span class='t'>[" + t + "]</span><span class='msg'>" + msg + tagHtml + "</span>";
+  logEl.appendChild(d);
+  while (logEl.children.length > 14) logEl.removeChild(logEl.firstChild);
+  blip();
+}
+function poolPre(cur, nxt){
+  return [
+    ["mounting /dev/" + cur, "[ READ-ONLY ]", "warn"],
+    ["freeing 8.8 GB of unkept promises", "OK", "ok"],
+    ["importing neon dye from Shibuya", "DUTY-FREE", "ok"],
+    ["waking the DJ", "[ OK ]", "ok"],
+    ["rehearsing Auld Lang Syne in D minor", "OK", "ok"],
+    ["calling the Y2K" + (nxt%1000) + " compliance bureau", "NO ANSWER", "warn"],
+    ["defragmenting champagne", "FIZZY", "ok"],
+    ["training carrier pigeons for backup comms", "74%", "warn"],
+    ["quarantining " + cur + ".exe", "[ INFECTED: MEMORIES ]", "fail"],
+    ["chmod +x " + nxt + ".exe", "DONE, OBVIOUSLY", "ok"],
+    ["reading last year's resolutions", "[ NOT FOUND ]", "fail"],
+    ["generating new resolutions", "[ OVERWRITE? ] Y", "warn"],
+    ["patching kernel of hope to " + nxt + ".0", "OK", "ok"],
+    ["growing hair 3.2 mm", "SCHEDULED Q2", "warn"],
+    ["extracting luck.tar.gz", "CHECKSUM OK", "ok"],
+    ["feeding the grid more electricity", "NEON", "sys"],
+    ["hiring cat as sysadmin", "[ PAID IN TUNA ]", "ok"],
+    ["calibrating fireworks", "LOCKED ON 00:00:00", "ok"],
+    ["buffering midnight", "STREAM STABLE", "ok"],
+    ["reminding you: water between the other drinks", "OK", "ok"],
+    ["billing " + cur + " for emotional damages", "INVOICE SENT", "sys"],
+    ["shredding embarrassing search history", "60%.. 92%.. GONE", "ok"],
+    ["testing gravity", "STILL WORKS", "ok"],
+    ["asking " + nxt + " to hurry up", "[ IT'S COMING ]", "warn"]
+  ];
+}
+function poolPost(year){
+  return [
+    ["happiness daemon", "RUNNING", "ok"],
+    ["entropy", "TEMPORARILY DEFEATED", "sys"],
+    ["luck levels", "100%", "ok"],
+    [year + ".exe", "ONLINE - UPTIME STABLE", "ok"],
+    ["syncing resolutions", "CONFLICT -> \"maybe\"", "warn"],
+    ["pigeon status", "STILL A PIGEON", "ok"],
+    ["coffee reserve", "ADEQUATE", "warn"],
+    ["all systems", "NEON", "sys"],
+    ["warranty on " + year, "VOID WHERE PROHIBITED", "warn"],
+    ["searching for meaning", "FOUND: 1 RESULT (it's this page)", "sys"]
+  ];
+}
+function poolTick(){
+  var pool;
+  if (booted) pool = poolPost(new Date().getFullYear());
+  else {
+    var y = new Date().getFullYear();
+    pool = poolPre(String(y), String(y+1));
+  }
+  var i;
+  do { i = Math.floor(Math.random()*pool.length); } while (i === lastIdx && pool.length > 1);
+  lastIdx = i;
+  addLine(pool[i][0], pool[i][1], pool[i][2]);
+  setTimeout(poolTick, 1000 + Math.random()*1200);
+}
+
+/* ---------- sfx ---------- */
+var AC = null, sfxOn = false;
+try { sfxOn = localStorage.getItem("exe27sfx") === "1"; } catch(e){}
+function audio(){
+  if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
+  if (AC && AC.state === "suspended") AC.resume();
+  return AC;
+}
+function tone(f, dur, type, gain){
+  if (!sfxOn) return;
+  var a = audio(); if (!a) return;
+  var o = a.createOscillator(), g = a.createGain();
+  o.type = type || "square"; o.frequency.value = f;
+  g.gain.setValueAtTime(gain || 0.03, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + (dur||0.06));
+  o.connect(g); g.connect(a.destination);
+  o.start(); o.stop(a.currentTime + (dur||0.06) + 0.02);
+}
+function blip(){ tone(560 + Math.random()*520, 0.045, "square", 0.018); }
+function chime(){
+  [220, 262, 330, 392, 523, 659, 880].forEach(function(f, i){
+    setTimeout(function(){ tone(f, 0.4, "sawtooth", 0.05); }, i*115);
+  });
+}
+var sfxBtn = $("sfxBtn");
+function paintSfx(){ sfxBtn.textContent = "SFX: " + (sfxOn ? "ON" : "OFF"); }
+sfxBtn.addEventListener("click", function(){
+  sfxOn = !sfxOn;
+  try { localStorage.setItem("exe27sfx", sfxOn ? "1" : "0"); } catch(e){}
+  paintSfx();
+  if (sfxOn) { audio(); tone(880, 0.09, "square", 0.04); }
+});
+paintSfx();
+
+/* ---------- sparks ---------- */
+var fx = $("fx"), ctx = fx.getContext("2d"), parts = [], rafId = 0;
+var COLORS = ["#ff2bd6", "#00f0ff", "#ffffff", "#ffb84d"];
+function sizeFx(){
+  var dpr = window.devicePixelRatio || 1;
+  fx.width = innerWidth * dpr; fx.height = innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+sizeFx(); addEventListener("resize", sizeFx);
+function spawn(x, y, n, spread){
+  if (reduced) return;
+  for (var i=0; i<n; i++){
+    var a = Math.random()*Math.PI*2, sp = (Math.random()*2.4+0.6) * (spread||1);
+    parts.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 1.2,
+      g:0.05, life:1, decay:0.012+Math.random()*0.02,
+      c:COLORS[Math.floor(Math.random()*COLORS.length)], r:Math.random()*2+1 });
+  }
+  if (!rafId) rafId = requestAnimationFrame(step);
+}
+function step(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  for (var i=parts.length-1; i>=0; i--){
+    var p = parts[i];
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life -= p.decay;
+    if (p.life <= 0) { parts.splice(i,1); continue; }
+    ctx.globalAlpha = Math.max(p.life, 0);
+    ctx.fillStyle = p.c;
+    ctx.shadowColor = p.c; ctx.shadowBlur = 8;
+    ctx.fillRect(p.x, p.y, p.r, p.r);
+  }
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  if (parts.length) rafId = requestAnimationFrame(step); else rafId = 0;
+}
+document.addEventListener("pointerdown", function(ev){
+  spawn(ev.clientX, ev.clientY, 8, 1);
+  tone(900 + Math.random()*700, 0.03, "triangle", 0.02);
+});
+
+/* ---------- boot transition ---------- */
+function bootUp(){
+  if (booted) return;
+  booted = true;
+  var year = new Date().getFullYear();
+  document.body.classList.add("booted");
+  $("kicker").textContent = "BOOT COMPLETE // 起動完了";
+  var bt = $("bigTitle");
+  bt.textContent = year + ".EXE";
+  bt.setAttribute("data-text", year + ".EXE");
+  $("subTitle").textContent = "WELCOME TO THE FUTURE — the year is now running";
+  $("pctMain").textContent = "100";
+  $("decs").textContent = "installation complete · all systems neon";
+  $("tbTitle").textContent = "C:/PROGRA~1/NEO-TOKYO/" + year + ".EXE — RUNNING";
+  $("pid").textContent = String(year);
+  addLine("BOOT COMPLETE — welcome to " + year, "[ ONLINE ]", "ok");
+  if (liveBoot){
+    $("flash").classList.add("on");
+    chime();
+    var cx = innerWidth/2, cy = innerHeight*0.42;
+    spawn(cx, cy, 90, 2.2);
+    var bursts = 0;
+    var iv = setInterval(function(){
+      spawn(Math.random()*innerWidth, innerHeight*(0.3+Math.random()*0.5), 24, 1.6);
+      if (++bursts >= 8) clearInterval(iv);
+    }, 320);
+  }
+}
+
+/* ---------- main tick ---------- */
+var pctMain = $("pctMain"), pctUnit = $("pctUnit"), decs = $("decs"),
+    countdown = $("countdown"), barFill = $("barFill"), bigTitle = $("bigTitle");
+function tick(){
+  var now = Date.now();
+  if (now >= T.target){ /* midnight crossed -> re-anchor, celebrate */
+    T = bounds(now);
+    if (!booted){ liveBoot = true; bootUp(); }
+  }
+  if (!booted && now - T.start < BOOT_WINDOW){ bootUp(); }
+  if (!booted){
+    var frac = (now - T.start) / (T.target - T.start);
+    var pct = Math.min(frac * 100, 99.9);
+    var shown = Math.floor(pct);
+    pctMain.textContent = String(shown);
+    decs.textContent = pct.toFixed(3) + "% complete · do not power off";
+    barFill.style.width = pct + "%";
+    var ny = new Date(T.target).getFullYear();
+    countdown.textContent = "T-MINUS " + fmtGap(T.target - now) + " → " + ny;
+    bigTitle.textContent = "LOADING " + ny;
+    bigTitle.setAttribute("data-text", "LOADING " + ny);
+    $("tbTitle").textContent = "C:/PROGRA~1/NEO-TOKYO/" + ny + ".EXE";
+    $("pid").textContent = String(ny);
+    document.title = "LOADING " + ny + " … " + shown + "%";
+  } else {
+    var up = now - T.start;
+    countdown.textContent = "UPTIME " + fmtGap(up) + " SINCE " + new Date(T.start).getFullYear() + "-01-01 00:00";
+    barFill.style.width = "100%";
+    document.title = new Date().getFullYear() + ".EXE — ONLINE";
+  }
+  var bar = document.querySelector(".bar");
+  bar.setAttribute("aria-valuenow", booted ? "100" : pctMain.textContent);
+}
+setInterval(tick, 300);
+tick();
+
+/* ---------- joke controls ---------- */
+var skipMsgs = [
+  "nice try.", "you can't skip time.", "the year must flow.",
+  "patience is a load-bearing feature.", "okay: -1 second. that's your discount."
+];
+var skipN = 0;
+$("skipBtn").addEventListener("click", function(){
+  addLine("skip request → denied", "[ QUEUE #" + (8001337000 + ++skipN) + " ]", "fail");
+  this.textContent = skipMsgs[skipN % skipMsgs.length];
+  tone(180, 0.12, "sawtooth", 0.05);
+});
+var btnX = $("btnX");
+btnX.addEventListener("mouseenter", function(){
+  var dx = (Math.random()*100 - 50), dy = (Math.random()*24 - 12);
+  this.style.transform = "translate(" + dx + "px," + dy + "px)";
+  this.style.borderColor = "#ff3355";
+});
+btnX.addEventListener("mouseleave", function(){ this.style.transform = ""; });
+btnX.addEventListener("click", function(){
+  addLine("SIGTERM ignored — " + (booted ? new Date().getFullYear() + ".exe" : "the future") + " cannot be closed", "[ DENIED ]", "fail");
+  tone(140, 0.18, "square", 0.05);
+});
+$("btnMin").addEventListener("click", function(){
+  var t = $("term");
+  t.classList.toggle("min");
+  addLine(t.classList.contains("min") ? "2027 minimized to system tray… psyche" : "window restored — you're welcome", "[ OK ]", "ok");
+});
+$("btnMax").addEventListener("click", function(){
+  addLine("maximize request", "FULL SCREEN IS A STATE OF MIND", "sys");
+});
+
+/* ---------- sprinkle skyline windows ---------- */
+(function windows(){
+  var g = document.getElementById("wins"), NS = "http://www.w3.org/2000/svg";
+  var blds = document.querySelectorAll(".bld");
+  for (var b=0; b<blds.length; b++){
+    var r = blds[b], x = +r.getAttribute("x"), y = +r.getAttribute("y"),
+        w = +r.getAttribute("width"), h = +r.getAttribute("height");
+    var n = Math.floor(w*h/900) + 2;
+    for (var i=0; i<n; i++){
+      var wx = x + 4 + Math.random()*(w-10), wy = y + 6 + Math.random()*(h-14);
+      var win = document.createElementNS(NS, "rect");
+      win.setAttribute("x", wx.toFixed(1)); win.setAttribute("y", wy.toFixed(1));
+      win.setAttribute("width", "3"); win.setAttribute("height", "5");
+      var c = Math.random() < 0.5 ? "#00f0ff" : "#ff2bd6";
+      win.setAttribute("fill", c);
+      win.setAttribute("opacity", (0.18 + Math.random()*0.5).toFixed(2));
+      if (Math.random() < 0.14){
+        win.setAttribute("class", "win-w");
+        win.setAttribute("style", "animation-delay:-" + (Math.random()*7).toFixed(1) + "s");
+      }
+      g.appendChild(win);
+    }
+  }
+})();
+
+/* ---------- opening sequence ---------- */
+addLine("NEO-TOKYO BIOS v2.7 — memtest 8 PB", "OK", "ok");
+setTimeout(function(){ addLine("starting C:/PROGRA~1/NEO-TOKYO/" + new Date(T.target).getFullYear() + ".EXE", "[ OK ]", "ok"); }, 500);
+setTimeout(function(){ addLine("checking champagne driver", "OK", "ok"); }, 1100);
+setTimeout(poolTick, 1800);
+
+})();
+</script>
+</body>
+</html>
