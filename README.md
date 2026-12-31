@@ -12,15 +12,14 @@ Live at **https://g0t.be/2027.exe/** — a neon-Tokyo terminal that loads the ye
      `47,013 CVEs · 42 RCEs · 0 patches`. The year ships with vulnerabilities *before it even ships*.
 2. **00:00 local** — the load completes: flash, chime, sparks, `2027.EXE ONLINE`.
 3. **+25s** — the security audit finishes. The whole site turns red: the year is NOT production-ready.
-4. **Jan 1, 23:00 local** — the site goes blank. Lights out. Nothing left.
-5. **Jan 2, 2027** — this repository is deleted. The real GitHub 404 is the ending.
+4. **From then on** — the year just runs. `2027.EXE` stays online indefinitely, the red
+   audit verdict glowing. No shutdown, no blackout, no closing credits.
 
 (If the repo survives: after 14 days the terminal re-arms for the next year. Evergreen.)
 
 ## preview params
 
 - `?audit` — boot immediately and run the security audit flood
-- `?blank` — boot, then show the void (the Jan 1 23:00 state)
 
 ## stack
 
@@ -30,7 +29,8 @@ CSS grid floor and glitch clones. JavaScript-required because time refuses to lo
 
 ## repo hygiene
 
-`gh repo delete cha0t/2027.exe --yes` on Jan 2, 2027. If nobody runs it, the blank page
-holds the door closed anyway.
+This repository gets deleted at some point in 2027 — whenever it feels right. No
+scheduled date: a manual `gh repo delete cha0t/2027.exe --yes` (needs the `delete_repo`
+scope) or the GitHub UI Danger Zone. Until then, the page runs.
 
 © chaot — the future is a scheduled release.

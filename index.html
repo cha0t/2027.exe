@@ -227,12 +227,12 @@ body.booted .term{border-color:rgba(0,240,255,.5);
 .cvefeed .p-head{color:var(--red); border-bottom-color:rgba(255,51,85,.2);
   background:linear-gradient(180deg, #26040f, #12030a)}
 .cvefeed .p-head b{color:#ffd7de}
-.feed{height:132px; overflow:hidden; padding:8px 14px 10px; font-size:.72rem; line-height:1.65;
-  display:flex; flex-direction:column; justify-content:flex-end;
+.feed{height:176px; overflow:hidden; padding:8px 14px 10px; font-size:.66rem; line-height:1.5;
+  display:flex; flex-direction:column; justify-content:safe flex-end;
   -webkit-mask-image:linear-gradient(to top, #000 55%, transparent);
   mask-image:linear-gradient(to top, #000 55%, transparent)}
-.fln{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#ffb3c0}
-.fln .tag{margin-left:.5em}
+.fln{color:#ffb3c0; overflow-wrap:break-word; padding:1px 0}
+.fln .tag{margin-left:.5em; white-space:nowrap}
 
 /* CRT overlays */
 .scanlines{position:fixed; inset:0; z-index:7; pointer-events:none; mix-blend-mode:overlay;
@@ -261,9 +261,6 @@ body.cve .horizon{background:linear-gradient(90deg, transparent, var(--red) 30%,
   box-shadow:0 0 34px 4px rgba(255,51,85,.4)}
 body.cve .kana-left, body.cve .kana-right{color:var(--red); text-shadow:0 0 12px var(--red)}
 
-/* ---- blackout: site goes dark Jan 1 at 23:00 local ---- */
-body.blank{background:#000; cursor:default}
-body.blank > *{display:none !important}
 
 @media (max-width: 900px){
   .kana{display:none}
@@ -416,11 +413,9 @@ var T = bounds(Date.now());
 var TARGET_YEAR = new Date(T.target).getFullYear();
 var booted = false, liveBoot = false;
 var BOOT_WINDOW = 14 * 86400000; /* how long the site stays in year mode */
-var BLANK_AT = 23 * 3600000; /* Jan 1, 23:00 local — the site goes dark */
 var cveMode = false, cveScheduled = false, cveFound = 47013;
 
 var forceAudit = /[?&]audit/.test(location.search);
-var forceBlank = /[?&]blank/.test(location.search);
 
 function pad(n){ return (n<10?"0":"") + n; }
 function fmtGap(ms){
@@ -497,7 +492,7 @@ function poolCve(){
     ["CVE-2027-0710 [LOW] XSS in motivational quotes — quotes may execute unexpectedly", "PATCHED Q4", "ok"],
     ["CVE-2027-1337 [CRITICAL 9.1] unauthenticated write access to /dev/motivation", "NO FIX", "fail"],
     ["CVE-2027-2027 [CRITICAL 10.0] use-after-free: savings freed in December, still referenced in January", "WONTFIX", "fail"],
-    ["CVE-2027-2300 [CRITICAL 9.7] year refuses to terminate gracefully — SIGTERM scheduled 23:00 Jan 1", "ARMED", "fail"],
+    ["CVE-2027-2300 [CRITICAL 9.7] year refuses to terminate gracefully — SIGTERM sent, rejected; process immortal", "WONTFIX", "fail"],
     ["CVE-2027-3141 [INFO] motivation leaks a constant", "CONFIRMED", "info"],
     ["CVE-2027-4040 [HIGH] path traversal: /etc/dreams readable by all users", "EXPOSED", "warn"],
     ["CVE-2027-4711 [MEDIUM] race condition between sleep and DJ — both claim the same nights", "BY DESIGN", "info"],
@@ -595,7 +590,6 @@ function step(){
   if (parts.length) rafId = requestAnimationFrame(step); else rafId = 0;
 }
 document.addEventListener("pointerdown", function(ev){
-  if (document.body.classList.contains("blank")) return;
   spawn(ev.clientX, ev.clientY, 8, 1);
   tone(900 + Math.random()*700, 0.03, "triangle", 0.02);
 });
@@ -632,7 +626,7 @@ function bootUp(){
 
 /* ---------- security audit (day 1) ---------- */
 function enterCve(){
-  if (cveMode || document.body.classList.contains("blank")) return;
+  if (cveMode) return;
   cveMode = true;
   var year = new Date().getFullYear();
   document.body.classList.add("cve");
@@ -645,13 +639,6 @@ function enterCve(){
   addLine("running security audit on " + year + ".exe", "[ SCANNING ]", "warn");
   setTimeout(function(){ addLine("oh no.", "", "fail"); }, 2600);
   alarm();
-}
-
-/* ---------- blackout (Jan 1, 23:00 local) ---------- */
-function enterBlank(){
-  if (document.body.classList.contains("blank")) return;
-  document.body.classList.add("blank");
-  document.title = " ";
 }
 
 /* ---------- capitals roll-out panel ---------- */
@@ -726,17 +713,14 @@ function buildCaps(){
     if (r.ny <= Date.now()) markIn(r, 6);
   });
   updateCaps();
-  setInterval(function(){
-    if (!document.body.classList.contains("blank")) updateCaps();
-  }, 1000);
+  setInterval(updateCaps, 1000);
 }
 buildCaps();
 
 /* ---------- CVE feed panel ---------- */
 var feed = $("feed"), feedCount = $("feedCount"), feedIdx = -1;
 function feedTick(){
-  if (!document.body.classList.contains("blank")){
-    var pool = poolCve();
+  var pool = poolCve();
     var i;
     do { i = Math.floor(Math.random()*pool.length); } while (i === feedIdx && pool.length > 1);
     feedIdx = i;
@@ -745,10 +729,15 @@ function feedTick(){
     d.className = "fln";
     d.innerHTML = e[0] + " <b class='tag " + e[2] + "'>" + e[1] + "</b>";
     feed.appendChild(d);
-    while (feed.children.length > 9) feed.removeChild(feed.firstChild);
+    while (feed.children.length > 5) feed.removeChild(feed.firstChild);
+    var fh = 0;
+    for (var j = 0; j < feed.children.length; j++) fh += feed.children[j].offsetHeight;
+    while (feed.children.length > 1 && fh > feed.clientHeight - 18) {
+      fh -= feed.firstChild.offsetHeight;
+      feed.removeChild(feed.firstChild);
+    }
     if (Math.random() < 0.5) cveFound++;
     feedCount.textContent = num(cveFound) + " CVEs · 42 RCEs · 0 patches";
-  }
   setTimeout(feedTick, 1200 + Math.random()*900);
 }
 setTimeout(feedTick, 900);
@@ -758,21 +747,13 @@ var pctMain = $("pctMain"), pctUnit = $("pctUnit"), decs = $("decs"),
     countdown = $("countdown"), barFill = $("barFill"), bigTitle = $("bigTitle");
 function tick(){
   var now = Date.now();
-  if (document.body.classList.contains("blank")){
-    document.title = " ";
-    return;
-  }
   if (now >= T.target){ /* midnight crossed -> re-anchor, celebrate */
     T = bounds(now);
     if (!booted){ liveBoot = true; bootUp(); }
   }
   var sinceBoot = now - T.start;
-  if (sinceBoot >= BLANK_AT && sinceBoot < BOOT_WINDOW){
-    enterBlank();
-    return;
-  }
   if (!booted && sinceBoot < BOOT_WINDOW){ bootUp(); }
-  if (booted && !cveMode && !cveScheduled && sinceBoot < BLANK_AT){
+  if (booted && !cveMode && !cveScheduled){
     cveScheduled = true;
     setTimeout(enterCve, forceAudit ? 3500 : 25000);
   }
@@ -867,10 +848,7 @@ $("btnMax").addEventListener("click", function(){
 })();
 
 /* ---------- preview / state forcing ---------- */
-if (forceBlank){
-  bootUp();
-  setTimeout(enterBlank, 2200);
-} else if (forceAudit){
+if (forceAudit){
   bootUp();
   setTimeout(enterCve, 3500);
 }
