@@ -1,43 +1,36 @@
-# 2027.EXE
+# 2027.EXE — a year loader for the web
 
-> `LOADING 2027 … 99% — DO NOT CLOSE THIS WINDOW`
+Live at **https://g0t.be/2027.exe/** — a neon-Tokyo terminal that loads the year.
 
-A single-file neon-Tokyo boot loader for New Year's Eve. The year is still
-installing. Progress is the fraction of the current year elapsed, capped at
-99% until your local midnight — then `2027.EXE` goes ONLINE with an uptime
-counter, sparks, and a boot chime (if you dared to enable SFX).
+## the arc
 
-**Live:** <https://g0t.be/2027.exe/>
+1. **NEW YEAR'S EVE** — `LOADING 2027 … 99%`, capped, forever. Beneath the terminal:
+   - **GLOBAL ROLLOUT** — a countdown for every world capital still stuck in the old year.
+     Each one flips to `✓ IN 2027` and vanishes at its own local midnight. Apia first,
+     Pago Pago last (~24h later). Timezones resolved via `Intl`, so DST and +5:45 Kathmandu are correct.
+   - **PRE-RELEASE SECURITY AUDIT** — a live CVE/RCE feed streaming against the year:
+     `47,013 CVEs · 42 RCEs · 0 patches`. The year ships with vulnerabilities *before it even ships*.
+2. **00:00 local** — the load completes: flash, chime, sparks, `2027.EXE ONLINE`.
+3. **+25s** — the security audit finishes. The whole site turns red: the year is NOT production-ready.
+4. **Jan 1, 23:00 local** — the site goes blank. Lights out. Nothing left.
+5. **Jan 2, 2027** — this repository is deleted. The real GitHub 404 is the ending.
 
-## The page
+(If the repo survives: after 14 days the terminal re-arms for the next year. Evergreen.)
 
-- Boot log full of questionable sysadmin decisions (pigeon comms, champagne
-  defrag, tuna-compensated cats)
-- `[ SKIP ]` button that never skips. Not once.
-- Window close button dodges the cursor — the future cannot be terminated
-- SFX toggle (tiny WebAudio bleeps; OFF by default, your speakers are safe)
-- Click anywhere for neon sparks
-- Evergreen: loads the *next* year all year round, shows `ONLINE` during the
-  first two weeks of a new year. Works every NYE, forever — different
-  timezones each boot their own midnight
+## preview params
 
-## Stack
+- `?audit` — boot immediately and run the security audit flood
+- `?blank` — boot, then show the void (the Jan 1 23:00 state)
 
-None. One `index.html`, zero frameworks, zero web fonts, zero CDN, zero build
-step. Decorative skyline and synthwave floor are inline SVG/CSS.
+## stack
 
-## Run locally
+One `index.html`. No build, no dependencies, no framework, no server-side anything.
+Canvas sparks, WebAudio SFX (opt-in, `[ SKIP ]` denial), `Intl.DateTimeFormat` timezone math,
+CSS grid floor and glitch clones. JavaScript-required because time refuses to load itself.
 
-Open `index.html` in a browser. That is the entire pipeline.
+## repo hygiene
 
-## Deploy notes
+`gh repo delete cha0t/2027.exe --yes` on Jan 2, 2027. If nobody runs it, the blank page
+holds the door closed anyway.
 
-GitHub Pages, `main` branch, root. `.nojekyll` included — no Jekyll build.
-
-```console
-gh api -X POST repos/cha0t/2027.exe/pages -f "source[branch]=main" -f "source[path]=/"
-```
-
-## Credits
-
-chaot — NYE 2026 → 2027, Düsseldorf. Night city noise, 118 BPM.
+© chaot — the future is a scheduled release.

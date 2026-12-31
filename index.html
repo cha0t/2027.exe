@@ -25,7 +25,7 @@
 html,body{min-height:100svh}
 body{
   background:var(--bg); color:var(--ink); font-family:var(--mono);
-  display:flex; align-items:center; justify-content:center;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
   overflow-x:hidden; overflow-y:auto; cursor:crosshair;
   position:relative; padding:3vh 12px;
 }
@@ -200,6 +200,40 @@ body.booted .term{border-color:rgba(0,240,255,.5);
 .status{margin-left:auto; font-size:.7rem; color:var(--dim); letter-spacing:.05em}
 .status b{color:var(--mag); font-weight:400}
 
+/* ---- sub-panels (capitals + CVE feed) ---- */
+.panel{width:min(94vw, 880px); margin:16px auto 0; position:relative; z-index:5;
+  border-radius:10px; border:1px solid rgba(0,240,255,.28);
+  background:linear-gradient(180deg, rgba(10,4,22,.92), rgba(6,2,14,.94));
+  box-shadow:0 0 24px rgba(0,240,255,.08), 0 18px 60px rgba(0,0,0,.55); overflow:hidden}
+.p-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:8px 14px; font-size:.68rem; letter-spacing:.2em; color:var(--cyan);
+  border-bottom:1px solid rgba(0,240,255,.18); background:linear-gradient(180deg, #12082a, #0a0418)}
+.p-head b{color:var(--amber); font-weight:700; letter-spacing:.06em}
+.cap-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:3px 22px;
+  padding:10px 14px 12px; font-size:.72rem}
+.cap{display:flex; justify-content:space-between; gap:8px; align-items:baseline;
+  padding:2px 4px; border-radius:3px; transition:opacity 1s}
+.cap .cn{color:var(--ink); letter-spacing:.08em; white-space:nowrap}
+.cap .ct{color:var(--mag); font-weight:700; white-space:nowrap}
+.cap.last{background:rgba(255,184,77,.08); outline:1px solid rgba(255,184,77,.25)}
+.cap.last .ct{color:var(--amber)}
+.cap.in .ct{color:var(--green)}
+.cap.gone{opacity:0}
+.cap-done{display:none; padding:12px 14px; font-size:.76rem; color:var(--green); letter-spacing:.12em}
+.capitals.done .cap-grid{display:none}
+.capitals.done .cap-done{display:block}
+.capitals.off{display:none}
+.cvefeed{border-color:rgba(255,51,85,.35); box-shadow:0 0 26px rgba(255,51,85,.10), 0 18px 60px rgba(0,0,0,.55)}
+.cvefeed .p-head{color:var(--red); border-bottom-color:rgba(255,51,85,.2);
+  background:linear-gradient(180deg, #26040f, #12030a)}
+.cvefeed .p-head b{color:#ffd7de}
+.feed{height:132px; overflow:hidden; padding:8px 14px 10px; font-size:.72rem; line-height:1.65;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  -webkit-mask-image:linear-gradient(to top, #000 55%, transparent);
+  mask-image:linear-gradient(to top, #000 55%, transparent)}
+.fln{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#ffb3c0}
+.fln .tag{margin-left:.5em}
+
 /* CRT overlays */
 .scanlines{position:fixed; inset:0; z-index:7; pointer-events:none; mix-blend-mode:overlay;
   background:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px)}
@@ -215,6 +249,22 @@ body.booted .term{border-color:rgba(0,240,255,.5);
 .noscript-note{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:11;
   font-size:.72rem; color:var(--amber)}
 
+/* ---- CVE audit mode (day 1 of the year) ---- */
+body.cve .kicker{color:var(--red); text-shadow:0 0 8px rgba(255,51,85,.65)}
+body.cve .count{color:var(--red); text-shadow:0 0 10px rgba(255,51,85,.6)}
+body.cve .decs{color:var(--red)}
+body.cve .big{text-shadow:0 0 16px rgba(255,51,85,.9), 0 0 46px rgba(255,51,85,.5), 0 0 90px rgba(255,184,77,.35)}
+body.cve .term{border-color:rgba(255,51,85,.5);
+  box-shadow:0 0 0 1px rgba(255,51,85,.15), 0 0 60px rgba(255,51,85,.28), 0 24px 80px rgba(0,0,0,.7)}
+body.cve .bar{border-color:rgba(255,51,85,.55); box-shadow:0 0 18px rgba(255,51,85,.25), inset 0 0 12px rgba(0,0,0,.8)}
+body.cve .horizon{background:linear-gradient(90deg, transparent, var(--red) 30%, var(--amber) 70%, transparent);
+  box-shadow:0 0 34px 4px rgba(255,51,85,.4)}
+body.cve .kana-left, body.cve .kana-right{color:var(--red); text-shadow:0 0 12px var(--red)}
+
+/* ---- blackout: site goes dark Jan 1 at 23:00 local ---- */
+body.blank{background:#000; cursor:default}
+body.blank > *{display:none !important}
+
 @media (max-width: 900px){
   .kana{display:none}
   :root{--floor-h:32vh}
@@ -224,6 +274,7 @@ body.booted .term{border-color:rgba(0,240,255,.5);
   .meta{min-width:100%}
   .status{margin-left:0; width:100%}
 }
+@media (max-height:940px){body{justify-content:flex-start}}
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{animation:none !important; transition:none !important}
 }
@@ -294,7 +345,7 @@ body.booted .term{border-color:rgba(0,240,255,.5);
 
 <main class="term" id="term">
   <div class="titlebar">
-    <span class="tb-title" id="tbTitle">C:\PROGRA~1\NEO-TOKYO\2027.EXE</span>
+    <span class="tb-title" id="tbTitle">C:/PROGRA~1/NEO-TOKYO/2027.EXE</span>
     <b class="tb-btn" id="btnMin" title="minimize">—</b>
     <b class="tb-btn" id="btnMax" title="maximize">□</b>
     <b class="tb-btn tb-x" id="btnX" title="close">×</b>
@@ -327,6 +378,17 @@ body.booted .term{border-color:rgba(0,240,255,.5);
   </div>
 </main>
 
+<section class="panel capitals" id="capPanel">
+  <div class="p-head"><span>GLOBAL ROLLOUT // 世界の首都 2027へ</span><b id="capPhase">SYNCING…</b></div>
+  <div class="cap-grid" id="capGrid"></div>
+  <div class="cap-done" id="capDone">✓ ALL CAPITALS ONLINE — the year is fully deployed worldwide</div>
+</section>
+
+<section class="panel cvefeed" id="cvePanel">
+  <div class="p-head"><span id="feedHead">PRE-RELEASE SECURITY AUDIT // 2027.EXE build 366.99</span><b id="feedCount">47,013 CVEs · 42 RCEs · 0 patches</b></div>
+  <div class="feed" id="feed"></div>
+</section>
+
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="scanlines" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
@@ -351,8 +413,14 @@ function bounds(nowMs){
   return { start: +new Date(y,0,1), target: +new Date(y+1,0,1) };
 }
 var T = bounds(Date.now());
+var TARGET_YEAR = new Date(T.target).getFullYear();
 var booted = false, liveBoot = false;
-var BOOT_WINDOW = 14 * 86400000; /* show ONLINE for first 14 days of a year */
+var BOOT_WINDOW = 14 * 86400000; /* how long the site stays in year mode */
+var BLANK_AT = 23 * 3600000; /* Jan 1, 23:00 local — the site goes dark */
+var cveMode = false, cveScheduled = false, cveFound = 47013;
+
+var forceAudit = /[?&]audit/.test(location.search);
+var forceBlank = /[?&]blank/.test(location.search);
 
 function pad(n){ return (n<10?"0":"") + n; }
 function fmtGap(ms){
@@ -362,6 +430,7 @@ function fmtGap(ms){
   s = s%60;
   return (d>0? d+"d " : "") + pad(h)+":"+pad(m)+":"+pad(s);
 }
+function num(n){ return n.toLocaleString(); }
 
 /* ---------- boot log ---------- */
 var logEl = $("log");
@@ -410,7 +479,7 @@ function poolPost(year){
     ["entropy", "TEMPORARILY DEFEATED", "sys"],
     ["luck levels", "100%", "ok"],
     [year + ".exe", "ONLINE - UPTIME STABLE", "ok"],
-    ["syncing resolutions", "CONFLICT -> \"maybe\"", "warn"],
+    ["syncing resolutions", "CONFLICT -> maybe", "warn"],
     ["pigeon status", "STILL A PIGEON", "ok"],
     ["coffee reserve", "ADEQUATE", "warn"],
     ["all systems", "NEON", "sys"],
@@ -418,9 +487,30 @@ function poolPost(year){
     ["searching for meaning", "FOUND: 1 RESULT (it's this page)", "sys"]
   ];
 }
+function poolCve(){
+  return [
+    ["CVE-2027-0001 [CRITICAL 9.8] RCE in resolutions.exe — attacker may execute arbitrary goals", "EXPLOITED", "fail"],
+    ["CVE-2027-0012 [HIGH] heap corruption in global roll-out — 31 capitals affected sequentially", "IN FLIGHT", "warn"],
+    ["CVE-2027-0027 [HIGH] buffer overflow in optimism module — allocates more hope than reality provides", "OVERFLOW", "warn"],
+    ["CVE-2027-0420 [HIGH] SQL injection via pickup line 'DROP TABLE standards;'", "IN THE WILD", "warn"],
+    ["CVE-2027-0666 [MEDIUM] CSRF: Cross-Site Resolution Forgery — gym memberships initiated without consent", "PERSISTENT", "warn"],
+    ["CVE-2027-0710 [LOW] XSS in motivational quotes — quotes may execute unexpectedly", "PATCHED Q4", "ok"],
+    ["CVE-2027-1337 [CRITICAL 9.1] unauthenticated write access to /dev/motivation", "NO FIX", "fail"],
+    ["CVE-2027-2027 [CRITICAL 10.0] use-after-free: savings freed in December, still referenced in January", "WONTFIX", "fail"],
+    ["CVE-2027-2300 [CRITICAL 9.7] year refuses to terminate gracefully — SIGTERM scheduled 23:00 Jan 1", "ARMED", "fail"],
+    ["CVE-2027-3141 [INFO] motivation leaks a constant", "CONFIRMED", "info"],
+    ["CVE-2027-4040 [HIGH] path traversal: /etc/dreams readable by all users", "EXPOSED", "warn"],
+    ["CVE-2027-4711 [MEDIUM] race condition between sleep and DJ — both claim the same nights", "BY DESIGN", "info"],
+    ["CVE-2027-9001 [CRITICAL 9.9] RCE: year accepts remote commands from anyone claiming to be management", "ACTIVELY ABUSED", "fail"],
+    ["CVE-2027-9999 [LOW] integer overflow in age counter — again", "REPORTED 1998", "ok"],
+    ["CVE-2027-0069 [MEDIUM] deprecated crypto: hope still encrypted with ROT13", "LEGACY", "warn"],
+    ["CVE-2027-8008 [CRITICAL 9.4] side-channel: the year leaks information through vibes", "UNPATCHABLE", "fail"]
+  ];
+}
 function poolTick(){
   var pool;
-  if (booted) pool = poolPost(new Date().getFullYear());
+  if (cveMode) pool = poolCve();
+  else if (booted) pool = poolPost(new Date().getFullYear());
   else {
     var y = new Date().getFullYear();
     pool = poolPre(String(y), String(y+1));
@@ -454,6 +544,11 @@ function blip(){ tone(560 + Math.random()*520, 0.045, "square", 0.018); }
 function chime(){
   [220, 262, 330, 392, 523, 659, 880].forEach(function(f, i){
     setTimeout(function(){ tone(f, 0.4, "sawtooth", 0.05); }, i*115);
+  });
+}
+function alarm(){
+  [440, 330, 247, 165].forEach(function(f, i){
+    setTimeout(function(){ tone(f, 0.22, "square", 0.05); }, i*180);
   });
 }
 var sfxBtn = $("sfxBtn");
@@ -500,6 +595,7 @@ function step(){
   if (parts.length) rafId = requestAnimationFrame(step); else rafId = 0;
 }
 document.addEventListener("pointerdown", function(ev){
+  if (document.body.classList.contains("blank")) return;
   spawn(ev.clientX, ev.clientY, 8, 1);
   tone(900 + Math.random()*700, 0.03, "triangle", 0.02);
 });
@@ -519,6 +615,7 @@ function bootUp(){
   $("decs").textContent = "installation complete · all systems neon";
   $("tbTitle").textContent = "C:/PROGRA~1/NEO-TOKYO/" + year + ".EXE — RUNNING";
   $("pid").textContent = String(year);
+  $("feedHead").textContent = "SECURITY ADVISORY // LIVE — do not deploy this year to production";
   addLine("BOOT COMPLETE — welcome to " + year, "[ ONLINE ]", "ok");
   if (liveBoot){
     $("flash").classList.add("on");
@@ -533,16 +630,152 @@ function bootUp(){
   }
 }
 
+/* ---------- security audit (day 1) ---------- */
+function enterCve(){
+  if (cveMode || document.body.classList.contains("blank")) return;
+  cveMode = true;
+  var year = new Date().getFullYear();
+  document.body.classList.add("cve");
+  $("kicker").textContent = "SECURITY AUDIT // 脆弱性多数検出";
+  $("subTitle").textContent = "audit running — this year shipped with vulnerabilities";
+  $("countdown").textContent = num(cveFound) + " CVEs found · 42 RCEs · 0 patches";
+  $("decs").textContent = year + " is NOT production-ready — do not deploy to production";
+  $("tbTitle").textContent = "C:/PROGRA~1/NEO-TOKYO/" + year + ".EXE — VULNERABLE";
+  document.title = year + ".EXE — " + num(cveFound) + " VULNERABILITIES";
+  addLine("running security audit on " + year + ".exe", "[ SCANNING ]", "warn");
+  setTimeout(function(){ addLine("oh no.", "", "fail"); }, 2600);
+  alarm();
+}
+
+/* ---------- blackout (Jan 1, 23:00 local) ---------- */
+function enterBlank(){
+  if (document.body.classList.contains("blank")) return;
+  document.body.classList.add("blank");
+  document.title = " ";
+}
+
+/* ---------- capitals roll-out panel ---------- */
+var capPanel = $("capPanel"), capGrid = $("capGrid"), capPhase = $("capPhase");
+var CAPS = [
+  ["APIA", "Pacific/Apia"], ["NUKUALOFA", "Pacific/Tongatapu"], ["WELLINGTON", "Pacific/Auckland"],
+  ["SUVA", "Pacific/Fiji"], ["CANBERRA", "Australia/Sydney"], ["PORT MORESBY", "Pacific/Port_Moresby"],
+  ["TOKYO", "Asia/Tokyo"], ["SEOUL", "Asia/Seoul"], ["BEIJING", "Asia/Shanghai"], ["SINGAPORE", "Asia/Singapore"],
+  ["MANILA", "Asia/Manila"], ["BANGKOK", "Asia/Bangkok"], ["JAKARTA", "Asia/Jakarta"], ["DHAKA", "Asia/Dhaka"],
+  ["NEW DELHI", "Asia/Kolkata"], ["KATHMANDU", "Asia/Kathmandu"], ["MOSCOW", "Europe/Moscow"], ["RIYADH", "Asia/Riyadh"],
+  ["CAIRO", "Africa/Cairo"], ["KYIV", "Europe/Kiev"], ["JOHANNESBURG", "Africa/Johannesburg"], ["BERLIN", "Europe/Berlin"],
+  ["PARIS", "Europe/Paris"], ["LONDON", "Europe/London"], ["PRAIA", "Atlantic/Cabo_Verde"], ["BRASÍLIA", "America/Sao_Paulo"],
+  ["BUENOS AIRES", "America/Argentina/Buenos_Aires"], ["WASHINGTON DC", "America/New_York"], ["MEXICO CITY", "America/Mexico_City"],
+  ["HONOLULU", "Pacific/Honolulu"], ["PAGO PAGO", "Pacific/Pago_Pago"]
+];
+function tzOffsetMsAt(zone, at){
+  var dtf = new Intl.DateTimeFormat("en-US", {timeZone:zone, hour12:false,
+    year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  var o = {};
+  dtf.formatToParts(new Date(at)).forEach(function(p){ o[p.type] = p.value; });
+  return Date.UTC(+o.year, +o.month-1, +o.day, +o.hour%24, +o.minute, +o.second) - (Math.floor(at/1000)*1000);
+}
+function cityNewYear(zone, y){
+  var t = Date.UTC(y, 0, 1);
+  for (var i=0; i<3; i++) t = Date.UTC(y, 0, 1) - tzOffsetMsAt(zone, t);
+  return t;
+}
+var capRows = [], capBuilt = false;
+function markIn(r, fadeAfter){
+  r.gone = true;
+  r.el.classList.add("in");
+  r.el.innerHTML = "<span class='cn'>" + r.name + "</span><span class='ct'>✓ IN " + TARGET_YEAR + "</span>";
+  var el = r.el;
+  setTimeout(function(){
+    el.classList.add("gone");
+    setTimeout(function(){ el.remove(); }, 1100);
+  }, fadeAfter*1000);
+}
+function updateCaps(){
+  var now = Date.now(), left = 0, lastR = null;
+  capRows.forEach(function(r){
+    if (r.gone) return;
+    var rem = r.ny - now;
+    if (rem <= 0){ markIn(r, 8); return; }
+    left++; lastR = r;
+    r.el.innerHTML = "<span class='cn'>" + r.name + "</span><span class='ct'>T-MINUS " + fmtGap(rem) + "</span>";
+  });
+  capRows.forEach(function(r){ if (r.el) r.el.classList.remove("last"); });
+  if (lastR){ lastR.el.classList.add("last"); }
+  if (left === 0 && capRows.length && !capPanel.classList.contains("done")){
+    capPanel.classList.add("done");
+    capPhase.textContent = "COMPLETE";
+    setTimeout(function(){ capPanel.classList.add("off"); }, 20000);
+  } else if (left > 0){
+    capPhase.textContent = left + " CAPITALS PENDING";
+  }
+}
+function buildCaps(){
+  if (T.target - Date.now() > 48*3600000){ capPanel.classList.add("off"); return; }
+  capBuilt = true;
+  CAPS.forEach(function(c){
+    var ny = 0;
+    try { ny = cityNewYear(c[1], TARGET_YEAR); } catch(e){ return; }
+    capRows.push({ name:c[0], ny:ny, el:null, gone:false });
+  });
+  capRows.sort(function(a,b){ return a.ny - b.ny; });
+  capRows.forEach(function(r){
+    var el = document.createElement("div");
+    el.className = "cap";
+    r.el = el; capGrid.appendChild(el);
+    if (r.ny <= Date.now()) markIn(r, 6);
+  });
+  updateCaps();
+  setInterval(function(){
+    if (!document.body.classList.contains("blank")) updateCaps();
+  }, 1000);
+}
+buildCaps();
+
+/* ---------- CVE feed panel ---------- */
+var feed = $("feed"), feedCount = $("feedCount"), feedIdx = -1;
+function feedTick(){
+  if (!document.body.classList.contains("blank")){
+    var pool = poolCve();
+    var i;
+    do { i = Math.floor(Math.random()*pool.length); } while (i === feedIdx && pool.length > 1);
+    feedIdx = i;
+    var e = pool[i];
+    var d = document.createElement("div");
+    d.className = "fln";
+    d.innerHTML = e[0] + " <b class='tag " + e[2] + "'>" + e[1] + "</b>";
+    feed.appendChild(d);
+    while (feed.children.length > 9) feed.removeChild(feed.firstChild);
+    if (Math.random() < 0.5) cveFound++;
+    feedCount.textContent = num(cveFound) + " CVEs · 42 RCEs · 0 patches";
+  }
+  setTimeout(feedTick, 1200 + Math.random()*900);
+}
+setTimeout(feedTick, 900);
+
 /* ---------- main tick ---------- */
 var pctMain = $("pctMain"), pctUnit = $("pctUnit"), decs = $("decs"),
     countdown = $("countdown"), barFill = $("barFill"), bigTitle = $("bigTitle");
 function tick(){
   var now = Date.now();
+  if (document.body.classList.contains("blank")){
+    document.title = " ";
+    return;
+  }
   if (now >= T.target){ /* midnight crossed -> re-anchor, celebrate */
     T = bounds(now);
     if (!booted){ liveBoot = true; bootUp(); }
   }
-  if (!booted && now - T.start < BOOT_WINDOW){ bootUp(); }
+  var sinceBoot = now - T.start;
+  if (sinceBoot >= BLANK_AT && sinceBoot < BOOT_WINDOW){
+    enterBlank();
+    return;
+  }
+  if (!booted && sinceBoot < BOOT_WINDOW){ bootUp(); }
+  if (booted && !cveMode && !cveScheduled && sinceBoot < BLANK_AT){
+    cveScheduled = true;
+    setTimeout(enterCve, forceAudit ? 3500 : 25000);
+  }
   if (!booted){
     var frac = (now - T.start) / (T.target - T.start);
     var pct = Math.min(frac * 100, 99.9);
@@ -557,9 +790,16 @@ function tick(){
     $("tbTitle").textContent = "C:/PROGRA~1/NEO-TOKYO/" + ny + ".EXE";
     $("pid").textContent = String(ny);
     document.title = "LOADING " + ny + " … " + shown + "%";
+  } else if (cveMode){
+    if (Math.random() < 0.15) cveFound++;
+    countdown.textContent = num(cveFound) + " CVEs found · 42 RCEs · 0 patches";
+    document.title = new Date().getFullYear() + ".EXE — " + num(cveFound) + " VULNERABILITIES";
+    barFill.style.width = "100%";
+  } else if (forceAudit){
+    /* preview: skip nonsense uptime display */
+    barFill.style.width = "100%";
   } else {
-    var up = now - T.start;
-    countdown.textContent = "UPTIME " + fmtGap(up) + " SINCE " + new Date(T.start).getFullYear() + "-01-01 00:00";
+    countdown.textContent = "UPTIME " + fmtGap(sinceBoot) + " SINCE " + new Date(T.start).getFullYear() + "-01-01 00:00";
     barFill.style.width = "100%";
     document.title = new Date().getFullYear() + ".EXE — ONLINE";
   }
@@ -612,7 +852,8 @@ $("btnMax").addEventListener("click", function(){
       var wx = x + 4 + Math.random()*(w-10), wy = y + 6 + Math.random()*(h-14);
       var win = document.createElementNS(NS, "rect");
       win.setAttribute("x", wx.toFixed(1)); win.setAttribute("y", wy.toFixed(1));
-      win.setAttribute("width", "3"); win.setAttribute("height", "5");
+      win.setAttribute("width", "3");
+      win.setAttribute("height", "5");
       var c = Math.random() < 0.5 ? "#00f0ff" : "#ff2bd6";
       win.setAttribute("fill", c);
       win.setAttribute("opacity", (0.18 + Math.random()*0.5).toFixed(2));
@@ -624,6 +865,15 @@ $("btnMax").addEventListener("click", function(){
     }
   }
 })();
+
+/* ---------- preview / state forcing ---------- */
+if (forceBlank){
+  bootUp();
+  setTimeout(enterBlank, 2200);
+} else if (forceAudit){
+  bootUp();
+  setTimeout(enterCve, 3500);
+}
 
 /* ---------- opening sequence ---------- */
 addLine("NEO-TOKYO BIOS v2.7 — memtest 8 PB", "OK", "ok");
