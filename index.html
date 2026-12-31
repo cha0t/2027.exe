@@ -484,22 +484,22 @@ function poolPost(year){
 }
 function poolCve(){
   return [
-    ["CVE-2027-0001 [CRITICAL 9.8] pre-auth RCE in VPN edge appliance — exploited 9 days before vendor advisory", "IN THE WILD", "fail"],
-    ["CVE-2027-1337 [CRITICAL 9.8] unrestricted upload → php2shell: PHP web shell in /uploads, pre-auth RCE", "NO FIX", "fail"],
-    ["CVE-2027-1799 [CRITICAL 9.4] unsafe Java deserialization on /api/session — gadget chain to RCE", "WONTFIX", "fail"],
-    ["CVE-2027-2027 [CRITICAL 10.0] off-path TCP injection in kernel — sequence side-channel, traffic hijacked", "WONTFIX", "fail"],
+    ["CVE-2026-109618 [CRITICAL 9.2] PHP2Shell: PHP core OOM corruption → unauth RCE, 14-year-old code path", "EXPLOITED", "fail"],
+    ["CVE-2026-109619 [CRITICAL 9.2] PHP2Shell: stale global request state → unauth RCE as web worker", "IN KEV", "fail"],
+    ["CVE-2026-142748 [CRITICAL] NemesIIS: IIS/ASP.NET pre-auth RCE — one HTTP request, stock Windows Server", "IN KEV", "fail"],
+    ["CVE-2026-20079 [CRITICAL 10.0] Cisco Secure FMC auth bypass — root access, web shells, active attack", "EXPLOITED", "fail"],
+    ["CVE-2026-19490 [CRITICAL 9.3] Citrix NetScaler ADC/Gateway auth bypass — honeypot hits since Sep 3", "EXPLOITED", "fail"],
+    ["CVE-2026-1340 [CRITICAL] Ivanti EPMM pre-auth RCE — confirmed exploited, edge device under fire", "EXPLOITED", "fail"],
+    ["CVE-2026-31431 [CRITICAL] Linux kernel: incorrect resource transfer between spheres — 100% EPSS", "IN KEV", "fail"],
     ["CVE-2027-2300 [CRITICAL 9.7] year refuses to terminate gracefully — SIGTERM sent, rejected; process immortal", "WONTFIX", "fail"],
-    ["CVE-2027-4444 [CRITICAL 9.2] Docker socket on 0.0.0.0:2375 — container escape to host root", "EXPOSED", "fail"],
-    ["CVE-2027-8440 [CRITICAL 9.0] dependency confusion via internal registry — auto-merge, no review", "NO FIX", "fail"],
-    ["CVE-2027-0027 [HIGH 8.6] SSRF in webhook fetcher — cloud metadata endpoint fully readable", "EXPOSED", "warn"],
-    ["CVE-2027-0420 [HIGH 8.1] blind SQLi in auth — UNION extraction dumps the credentials table", "IN THE WILD", "warn"],
-    ["CVE-2027-0666 [MEDIUM 6.5] CSRF on all state-changing endpoints — actions forgeable cross-origin", "PERSISTENT", "warn"],
-    ["CVE-2027-4040 [HIGH 8.6] path traversal in file loader — ../../etc/shadow reads fine", "EXPOSED", "warn"],
-    ["CVE-2027-6088 [HIGH 7.4] IPv6 bypass of IPv4-only firewall policy — ingress not enforced on v6", "CONFIRMED", "warn"],
-    ["CVE-2027-1001 [HIGH 8.8] kernel heap UAF — patched upstream in 2026, reintroduced downstream", "KEV LISTED", "warn"],
-    ["CVE-2027-3141 [LOW 3.7] verbose error pages leak stack traces and env vars — secrets in plain sight", "CONFIRMED", "info"],
-    ["CVE-2027-4711 [MEDIUM 6.8] prototype pollution in config merge — auth checks bypassed at runtime", "BY DESIGN", "info"],
-    ["CVE-2027-0710 [LOW 3.1] reflected XSS in error page — payload survives output encoding", "PATCHED Q4", "ok"]
+    ["CVE-2026-139281 [CRITICAL 9.1] IPv6 fragments bypass netfilter conntrack — logged :53, delivered :9999", "UNPATCHED", "warn"],
+    ["CVE-2026-143532 [HIGH 7.8] nine-year kernel TCP flaw — port hijack when the service binds 0.0.0.0", "NO POC", "warn"],
+    ["CVE-2026-10520 [HIGH] Ivanti Sentry OS command injection — EPSS 99.9%, KEV since June 11", "IN KEV", "warn"],
+    ["CVE-2026-8037 [CRITICAL] Progress LoadMaster command injection — the load balancer is the perimeter", "IN KEV", "warn"],
+    ["CVE-2026-39987 [CRITICAL] marimo notebook pre-auth RCE — Python notebooks are production now", "IN KEV", "warn"],
+    ["CVE-2026-111497 [HIGH] Google Brotli unchecked return value — the decompressor everything links against", "IN KEV", "info"],
+    ["CVE-2026-45659 [HIGH 8.8] SharePoint deserialization — gadget chains never really went away", "PATCHED", "info"],
+    ["CVE-2026-68118 [CRITICAL] kernel TCP: in-window RST kills half-open handshakes — challenge ACK fix shipped", "PATCHED", "ok"]
   ];
 }
 function poolTick(){
